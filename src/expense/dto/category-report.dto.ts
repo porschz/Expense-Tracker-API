@@ -37,7 +37,7 @@ export class CategoryReportDto {
 
   @ApiProperty({
     description: 'Total amount across all categories',
-    example: 5678.90,
+    example: 5678.9,
   })
   totalAmount: number;
 

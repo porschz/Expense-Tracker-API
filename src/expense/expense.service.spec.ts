@@ -3,10 +3,7 @@ import { ExpenseService } from './expense.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Expense } from './expense.model';
 import { Repository } from 'typeorm';
-import {
-  NotFoundException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { NotFoundException, ForbiddenException } from '@nestjs/common';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
 import { FilterExpenseDto } from './dto/filter-expense.dto';
@@ -330,7 +327,9 @@ describe('ExpenseService', () => {
       expect(result.startDate).toBe('2024-01-01');
       expect(result.endDate).toBe('2024-01-31');
       expect(result.totalAmount).toBe(225);
-      expect(result.categories).toHaveLength(Object.keys(ExpenseCategory).length);
+      expect(result.categories).toHaveLength(
+        Object.keys(ExpenseCategory).length,
+      );
 
       const foodCategory = result.categories.find(
         (c) => c.category === ExpenseCategory.FOOD,
@@ -355,9 +354,9 @@ describe('ExpenseService', () => {
       );
 
       expect(result.totalAmount).toBe(0);
-      expect(result.categories.every((c) => c.total === 0 && c.count === 0)).toBe(
-        true,
-      );
+      expect(
+        result.categories.every((c) => c.total === 0 && c.count === 0),
+      ).toBe(true);
     });
   });
 

@@ -54,7 +54,7 @@ export class ExpenseController {
       req.user.sub,
       filterDto,
     );
-   return getPaginationResponse(data, total, limit, page);
+    return getPaginationResponse(data, total, limit, page);
   }
 
   @Get(':id')

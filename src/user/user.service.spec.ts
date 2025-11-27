@@ -3,10 +3,7 @@ import { UserService } from './user.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { User } from './user.model';
 import { Repository } from 'typeorm';
-import {
-  NotFoundException,
-  ConflictException,
-} from '@nestjs/common';
+import { NotFoundException, ConflictException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
@@ -112,7 +109,9 @@ describe('UserService', () => {
       await expect(service.getUserById('999')).rejects.toThrow(
         NotFoundException,
       );
-      await expect(service.getUserById('999')).rejects.toThrow('User not found');
+      await expect(service.getUserById('999')).rejects.toThrow(
+        'User not found',
+      );
     });
   });
 

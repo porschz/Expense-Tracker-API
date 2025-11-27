@@ -178,7 +178,9 @@ export class ExpenseService {
         doc
           .fontSize(12)
           .font('Helvetica')
-          .text(`Report Period: ${startDate} to ${endDate}`, { align: 'center' });
+          .text(`Report Period: ${startDate} to ${endDate}`, {
+            align: 'center',
+          });
 
         doc.moveDown(2);
 
@@ -217,10 +219,7 @@ export class ExpenseService {
 
         doc.moveDown(0.5);
 
-        doc
-          .moveTo(col1X, doc.y)
-          .lineTo(500, doc.y)
-          .stroke();
+        doc.moveTo(col1X, doc.y).lineTo(500, doc.y).stroke();
 
         doc.moveDown(0.3);
 

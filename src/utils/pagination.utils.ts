@@ -10,9 +10,7 @@ export interface PaginationResult<T> {
   limit: number;
 }
 
-export interface PaginationResponse<T> {
-
-}
+export interface PaginationResponse<T> {}
 
 export function calculateSkip(page: number, limit: number): number {
   return (page - 1) * limit;
@@ -53,4 +51,4 @@ export function getPaginationResponse<T>(
       hasPreviousPage,
     },
   };
-};
+}

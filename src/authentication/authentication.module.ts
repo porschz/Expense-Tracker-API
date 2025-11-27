@@ -15,9 +15,12 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService): JwtModuleOptions => {
-        const expiresIn = (configService.get<string>('JWT_EXPIRES_IN') || '24h') as any;
+        const expiresIn = (configService.get<string>('JWT_EXPIRES_IN') ||
+          '24h') as any;
         return {
-          secret: configService.get<string>('JWT_SECRET') || 'your-secret-key-change-this',
+          secret:
+            configService.get<string>('JWT_SECRET') ||
+            'your-secret-key-change-this',
           signOptions: {
             expiresIn,
           },
