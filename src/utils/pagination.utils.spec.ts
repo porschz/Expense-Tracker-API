@@ -2,7 +2,6 @@ import {
   calculateSkip,
   createPaginationResult,
   getPaginationResponse,
-  PaginationResult,
 } from './pagination.utils';
 
 describe('Pagination Utils', () => {

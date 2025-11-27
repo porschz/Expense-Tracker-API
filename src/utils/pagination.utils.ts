@@ -10,7 +10,17 @@ export interface PaginationResult<T> {
   limit: number;
 }
 
-export interface PaginationResponse<T> {}
+export interface PaginationResponse<T> {
+  data: T[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
+}
 
 export function calculateSkip(page: number, limit: number): number {
   return (page - 1) * limit;

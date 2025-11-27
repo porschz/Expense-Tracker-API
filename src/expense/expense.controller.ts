@@ -11,7 +11,6 @@ import {
   HttpCode,
   HttpStatus,
   Res,
-  StreamableFile,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -23,6 +22,13 @@ import {
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ExpenseService } from './expense.service';
+
+interface AuthenticatedRequest {
+  user: {
+    sub: string;
+    email: string;
+  };
+}
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
 import { FilterExpenseDto } from './dto/filter-expense.dto';
@@ -49,7 +55,10 @@ export class ExpenseController {
     status: 401,
     description: 'Unauthorized',
   })
-  async findAll(@Request() req, @Query() filterDto: FilterExpenseDto) {
+  async findAll(
+    @Request() req: AuthenticatedRequest,
+    @Query() filterDto: FilterExpenseDto,
+  ) {
     const { data, total, page, limit } = await this.expenseService.findAll(
       req.user.sub,
       filterDto,
@@ -73,7 +82,7 @@ export class ExpenseController {
     status: 404,
     description: 'Expense not found',
   })
-  findOne(@Param('id') id: string, @Request() req) {
+  findOne(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.expenseService.findOne(id, req.user.sub);
   }
 
@@ -92,7 +101,10 @@ export class ExpenseController {
     status: 401,
     description: 'Unauthorized',
   })
-  create(@Request() req, @Body() createExpenseDto: CreateExpenseDto) {
+  create(
+    @Request() req: AuthenticatedRequest,
+    @Body() createExpenseDto: CreateExpenseDto,
+  ) {
     return this.expenseService.create(req.user.sub, createExpenseDto);
   }
 
@@ -118,7 +130,7 @@ export class ExpenseController {
   })
   update(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() updateExpenseDto: UpdateExpenseDto,
   ) {
     return this.expenseService.update(id, req.user.sub, updateExpenseDto);
@@ -140,7 +152,7 @@ export class ExpenseController {
     status: 404,
     description: 'Expense not found',
   })
-  async remove(@Param('id') id: string, @Request() req) {
+  async remove(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     await this.expenseService.remove(id, req.user.sub);
   }
 
@@ -156,7 +168,7 @@ export class ExpenseController {
     description: 'Unauthorized',
   })
   async getCategoryReport(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query() queryDto: ReportQueryDto,
   ): Promise<CategoryReportDto> {
     return this.expenseService.getCategoryReport(
@@ -178,7 +190,7 @@ export class ExpenseController {
     description: 'Unauthorized',
   })
   async getCategoryReportPdf(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query() queryDto: ReportQueryDto,
     @Res() res: Response,
   ) {
@@ -210,7 +222,7 @@ export class ExpenseController {
     description: 'Unauthorized',
   })
   async getCategoryReportExcel(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query() queryDto: ReportQueryDto,
     @Res() res: Response,
   ) {

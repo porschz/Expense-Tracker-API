@@ -23,7 +23,7 @@ describe('ExpenseService', () => {
     expenseDate: new Date('2024-01-15'),
     createdAt: new Date(),
     updatedAt: new Date(),
-    user: {} as any,
+    user: {},
   } as unknown as Expense;
 
   const mockExpenses = [
@@ -38,7 +38,7 @@ describe('ExpenseService', () => {
       expenseDate: new Date('2024-01-16'),
       createdAt: new Date(),
       updatedAt: new Date(),
-      user: {} as any,
+      user: {},
     } as unknown as Expense,
   ];
 
@@ -63,7 +63,9 @@ describe('ExpenseService', () => {
     }).compile();
 
     service = module.get<ExpenseService>(ExpenseService);
-    expenseRepository = module.get(getRepositoryToken(Expense));
+    expenseRepository = module.get<jest.Mocked<Repository<Expense>>>(
+      getRepositoryToken(Expense),
+    );
   });
 
   afterEach(() => {
@@ -158,7 +160,7 @@ describe('ExpenseService', () => {
         expect.objectContaining({
           where: expect.objectContaining({
             userId: 'user-1',
-          }),
+          }) as Record<string, unknown>,
         }),
       );
     });
@@ -226,7 +228,7 @@ describe('ExpenseService', () => {
       const updatedExpense = {
         ...mockExpense,
         ...updateExpenseDto,
-        user: {} as any,
+        user: {},
       } as unknown as Expense;
       expenseRepository.findOne.mockResolvedValue(mockExpense);
       expenseRepository.save.mockResolvedValue(updatedExpense);

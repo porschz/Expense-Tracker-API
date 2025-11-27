@@ -22,7 +22,7 @@ describe('AuthenticationService', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
     validatePassword: jest.fn(),
-  } as any;
+  } as unknown as User;
 
   beforeEach(async () => {
     const mockUserRepository = {
@@ -50,8 +50,10 @@ describe('AuthenticationService', () => {
     }).compile();
 
     service = module.get<AuthenticationService>(AuthenticationService);
-    userRepository = module.get(getRepositoryToken(User));
-    jwtService = module.get(JwtService);
+    userRepository = module.get<jest.Mocked<Repository<User>>>(
+      getRepositoryToken(User),
+    );
+    jwtService = module.get<jest.Mocked<JwtService>>(JwtService);
   });
 
   afterEach(() => {
@@ -80,8 +82,11 @@ describe('AuthenticationService', () => {
       expect(userRepository.findOne).toHaveBeenCalledWith({
         where: { email: registerDto.email },
       });
+
       expect(userRepository.create).toHaveBeenCalledWith(registerDto);
+
       expect(userRepository.save).toHaveBeenCalledWith(mockUser);
+
       expect(jwtService.signAsync).toHaveBeenCalledWith({
         sub: mockUser.id,
         email: mockUser.email,
@@ -119,7 +124,7 @@ describe('AuthenticationService', () => {
     };
 
     it('should successfully login with valid credentials', async () => {
-      mockUser.validatePassword.mockResolvedValue(true);
+      (mockUser.validatePassword as jest.Mock).mockResolvedValue(true);
       userRepository.findOne.mockResolvedValue(mockUser);
       jwtService.signAsync.mockResolvedValue('jwt-token');
 
@@ -168,7 +173,7 @@ describe('AuthenticationService', () => {
     });
 
     it('should throw UnauthorizedException if password is invalid', async () => {
-      mockUser.validatePassword.mockResolvedValue(false);
+      (mockUser.validatePassword as jest.Mock).mockResolvedValue(false);
       userRepository.findOne.mockResolvedValue(mockUser);
 
       await expect(service.login(loginDto)).rejects.toThrow(

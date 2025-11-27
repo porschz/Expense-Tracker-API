@@ -58,7 +58,9 @@ describe('UserService', () => {
     }).compile();
 
     service = module.get<UserService>(UserService);
-    userRepository = module.get(getRepositoryToken(User));
+    userRepository = module.get<jest.Mocked<Repository<User>>>(
+      getRepositoryToken(User),
+    );
   });
 
   afterEach(() => {
@@ -132,7 +134,9 @@ describe('UserService', () => {
       expect(userRepository.findOne).toHaveBeenCalledWith({
         where: { email: createUserDto.email },
       });
+
       expect(userRepository.create).toHaveBeenCalledWith(createUserDto);
+
       expect(userRepository.save).toHaveBeenCalledWith(mockUser);
       expect(result).toEqual(mockUser);
     });
