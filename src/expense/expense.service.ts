@@ -4,7 +4,13 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
+import {
+  Repository,
+  Between,
+  LessThanOrEqual,
+  MoreThanOrEqual,
+  FindOptionsWhere,
+} from 'typeorm';
 import { Expense } from './expense.model';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
@@ -43,7 +49,7 @@ export class ExpenseService {
     filterDto: FilterExpenseDto,
   ): Promise<PaginationResult<Expense>> {
     const { startDate, endDate, category, page = 1, limit = 10 } = filterDto;
-    const where: any = { userId };
+    const where: FindOptionsWhere<Expense> = { userId };
 
     if (startDate && endDate) {
       where.expenseDate = Between(new Date(startDate), new Date(endDate));
@@ -178,7 +184,9 @@ export class ExpenseService {
         doc
           .fontSize(12)
           .font('Helvetica')
-          .text(`Report Period: ${startDate} to ${endDate}`, { align: 'center' });
+          .text(`Report Period: ${startDate} to ${endDate}`, {
+            align: 'center',
+          });
 
         doc.moveDown(2);
 
@@ -217,10 +225,7 @@ export class ExpenseService {
 
         doc.moveDown(0.5);
 
-        doc
-          .moveTo(col1X, doc.y)
-          .lineTo(500, doc.y)
-          .stroke();
+        doc.moveTo(col1X, doc.y).lineTo(500, doc.y).stroke();
 
         doc.moveDown(0.3);
 
@@ -250,7 +255,9 @@ export class ExpenseService {
 
         doc.end();
       } catch (error) {
-        reject(error);
+        reject(
+          error instanceof Error ? error : new Error('Failed to generate PDF'),
+        );
       }
     });
   }

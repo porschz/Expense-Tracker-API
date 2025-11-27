@@ -3,10 +3,7 @@ import { ExpenseService } from './expense.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Expense } from './expense.model';
 import { Repository } from 'typeorm';
-import {
-  NotFoundException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { NotFoundException, ForbiddenException } from '@nestjs/common';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
 import { FilterExpenseDto } from './dto/filter-expense.dto';
@@ -26,7 +23,7 @@ describe('ExpenseService', () => {
     expenseDate: new Date('2024-01-15'),
     createdAt: new Date(),
     updatedAt: new Date(),
-    user: {} as any,
+    user: {},
   } as unknown as Expense;
 
   const mockExpenses = [
@@ -41,7 +38,7 @@ describe('ExpenseService', () => {
       expenseDate: new Date('2024-01-16'),
       createdAt: new Date(),
       updatedAt: new Date(),
-      user: {} as any,
+      user: {},
     } as unknown as Expense,
   ];
 
@@ -66,7 +63,9 @@ describe('ExpenseService', () => {
     }).compile();
 
     service = module.get<ExpenseService>(ExpenseService);
-    expenseRepository = module.get(getRepositoryToken(Expense));
+    expenseRepository = module.get<jest.Mocked<Repository<Expense>>>(
+      getRepositoryToken(Expense),
+    );
   });
 
   afterEach(() => {
@@ -161,7 +160,7 @@ describe('ExpenseService', () => {
         expect.objectContaining({
           where: expect.objectContaining({
             userId: 'user-1',
-          }),
+          }) as Record<string, unknown>,
         }),
       );
     });
@@ -229,7 +228,7 @@ describe('ExpenseService', () => {
       const updatedExpense = {
         ...mockExpense,
         ...updateExpenseDto,
-        user: {} as any,
+        user: {},
       } as unknown as Expense;
       expenseRepository.findOne.mockResolvedValue(mockExpense);
       expenseRepository.save.mockResolvedValue(updatedExpense);
@@ -330,7 +329,9 @@ describe('ExpenseService', () => {
       expect(result.startDate).toBe('2024-01-01');
       expect(result.endDate).toBe('2024-01-31');
       expect(result.totalAmount).toBe(225);
-      expect(result.categories).toHaveLength(Object.keys(ExpenseCategory).length);
+      expect(result.categories).toHaveLength(
+        Object.keys(ExpenseCategory).length,
+      );
 
       const foodCategory = result.categories.find(
         (c) => c.category === ExpenseCategory.FOOD,
@@ -355,9 +356,9 @@ describe('ExpenseService', () => {
       );
 
       expect(result.totalAmount).toBe(0);
-      expect(result.categories.every((c) => c.total === 0 && c.count === 0)).toBe(
-        true,
-      );
+      expect(
+        result.categories.every((c) => c.total === 0 && c.count === 0),
+      ).toBe(true);
     });
   });
 

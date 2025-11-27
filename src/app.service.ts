@@ -23,10 +23,12 @@ export class AppService {
         message: 'Database connection is healthy',
       };
     } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error occurred';
       return {
         status: 'error',
         database: this.dataSource.options.database as string,
-        message: error.message,
+        message: errorMessage,
       };
     }
   }

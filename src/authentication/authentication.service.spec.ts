@@ -4,10 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { User } from '../user/user.model';
 import { Repository } from 'typeorm';
-import {
-  UnauthorizedException,
-  ConflictException,
-} from '@nestjs/common';
+import { UnauthorizedException, ConflictException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -25,7 +22,7 @@ describe('AuthenticationService', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
     validatePassword: jest.fn(),
-  } as any;
+  } as unknown as User;
 
   beforeEach(async () => {
     const mockUserRepository = {
@@ -53,8 +50,10 @@ describe('AuthenticationService', () => {
     }).compile();
 
     service = module.get<AuthenticationService>(AuthenticationService);
-    userRepository = module.get(getRepositoryToken(User));
-    jwtService = module.get(JwtService);
+    userRepository = module.get<jest.Mocked<Repository<User>>>(
+      getRepositoryToken(User),
+    );
+    jwtService = module.get<jest.Mocked<JwtService>>(JwtService);
   });
 
   afterEach(() => {
@@ -74,8 +73,8 @@ describe('AuthenticationService', () => {
 
     it('should successfully register a new user', async () => {
       userRepository.findOne.mockResolvedValue(null);
-      userRepository.create.mockReturnValue(mockUser as any);
-      userRepository.save.mockResolvedValue(mockUser as any);
+      userRepository.create.mockReturnValue(mockUser);
+      userRepository.save.mockResolvedValue(mockUser);
       jwtService.signAsync.mockResolvedValue('jwt-token');
 
       const result = await service.register(registerDto);
@@ -83,8 +82,11 @@ describe('AuthenticationService', () => {
       expect(userRepository.findOne).toHaveBeenCalledWith({
         where: { email: registerDto.email },
       });
+
       expect(userRepository.create).toHaveBeenCalledWith(registerDto);
+
       expect(userRepository.save).toHaveBeenCalledWith(mockUser);
+
       expect(jwtService.signAsync).toHaveBeenCalledWith({
         sub: mockUser.id,
         email: mockUser.email,
@@ -100,7 +102,7 @@ describe('AuthenticationService', () => {
     });
 
     it('should throw ConflictException if user already exists', async () => {
-      userRepository.findOne.mockResolvedValue(mockUser as any);
+      userRepository.findOne.mockResolvedValue(mockUser);
 
       await expect(service.register(registerDto)).rejects.toThrow(
         ConflictException,
@@ -122,8 +124,8 @@ describe('AuthenticationService', () => {
     };
 
     it('should successfully login with valid credentials', async () => {
-      mockUser.validatePassword.mockResolvedValue(true);
-      userRepository.findOne.mockResolvedValue(mockUser as any);
+      (mockUser.validatePassword as jest.Mock).mockResolvedValue(true);
+      userRepository.findOne.mockResolvedValue(mockUser);
       jwtService.signAsync.mockResolvedValue('jwt-token');
 
       const result = await service.login(loginDto);
@@ -160,7 +162,7 @@ describe('AuthenticationService', () => {
 
     it('should throw UnauthorizedException if user is not active', async () => {
       const inactiveUser = { ...mockUser, isActive: false };
-      userRepository.findOne.mockResolvedValue(inactiveUser as any);
+      userRepository.findOne.mockResolvedValue(inactiveUser);
 
       await expect(service.login(loginDto)).rejects.toThrow(
         UnauthorizedException,
@@ -171,8 +173,8 @@ describe('AuthenticationService', () => {
     });
 
     it('should throw UnauthorizedException if password is invalid', async () => {
-      mockUser.validatePassword.mockResolvedValue(false);
-      userRepository.findOne.mockResolvedValue(mockUser as any);
+      (mockUser.validatePassword as jest.Mock).mockResolvedValue(false);
+      userRepository.findOne.mockResolvedValue(mockUser);
 
       await expect(service.login(loginDto)).rejects.toThrow(
         UnauthorizedException,
@@ -186,7 +188,7 @@ describe('AuthenticationService', () => {
 
   describe('validateUser', () => {
     it('should successfully validate and return active user', async () => {
-      userRepository.findOne.mockResolvedValue(mockUser as any);
+      userRepository.findOne.mockResolvedValue(mockUser);
 
       const result = await service.validateUser(mockUser.id);
 
